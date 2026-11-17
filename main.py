@@ -1,27 +1,192 @@
-from bakery import assert_equal
-from drafter import *
 from dataclasses import dataclass, field
+from drafter import *
+from bakery import assert_equal
 
-# Assignment requirements with documentation
-hide_debug_information()
-set_website_title("F1 Tracker")
-set_website_framed(False)
-set_site_information("Saumya Bhavsar", 
-                     "F1 Tracker",
-                    planning = "https://docs.google.com/document/d/1_5GNEVvNfyI6qp15A4fnTVAZitKaE4PsM-B88TpBANU/edit?usp=sharing",
-                    sources = "Claude and ChatGPT: https://docs.google.com/document/d/1YzF5rUaQT-8HzOwzh5b-wChEvR_sSiOtOhXIqNu0qqE/edit?usp=sharing",
-                    links = ["https://github.com/RaVen00-glitch/F1-Tracker"]
-                    )
+set_website_style("none")
+add_website_css("""
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
+    html, body {
+        background: #000000 !important;
+        color: #f5f5f5;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.9;
+        letter-spacing: 0.15px;
+    }
+    body { min-height: 100vh; }
+    main, #root, .container, body > div, #app, .app,
+    .drafter, .page, .page-container, .content {
+        background: #000000 !important;
+    }
+    nav, header, .navbar, .navigation {
+        background-color: #000000 !important;
+    }
+    p, li { line-height: 1.9; }
+    h1, h2, h3, h4 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.5px; }
+    h1 {
+        color: #ffffff;
+        background: #20242a;
+        border-left: 9px solid #e10600;
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin: 18px 0 24px;
+        letter-spacing: 0.4px;
+    }
+    h2, h3, h4, h5, h6 {
+        color: #ffffff;
+        font-size: 1.55em;
+        line-height: 1.35;
+        margin: 12px 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e10600;
+    }
+    button {
+        background: #e10600;
+        color: #ffffff;
+        border: 0;
+        border-radius: 7px;
+        padding: 10px 16px;
+        margin: 7px 7px 10px 0;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.15s ease-in-out;
+    }
+    button:hover { background: #b80500; }
+    input, select {
+        background: #14171b;
+        color: #f5f5f5;
+        border: 2px solid #4a5059;
+        border-radius: 7px;
+        padding: 10px 12px;
+        margin: 8px 0 16px;
+        max-width: 100%;
+    }
+    hr {
+        border: 0;
+        border-top: 2px solid #3a4048;
+        margin: 22px 0;
+    }
 
+    /* ---- Sections: dark grey instead of white ---- */
+    .f1-card {
+        background: #23272d;
+        color: #f5f5f5;
+        border: 1px solid #343a42;
+        border-left: 5px solid #e10600;
+        border-radius: 10px;
+        padding: 24px 28px;
+        margin: 20px 0 28px;
+        font-size: 1.08rem;
+        line-height: 1.95;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+    .f1-hero {
+        background: #2b3037;
+        color: #ffffff;
+        border: 1px solid #3d444d;
+        border-radius: 12px;
+        padding: 22px 26px;
+        margin: 16px 0 24px;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
+    }
+    .f1-hero h2, .f1-hero h3 { color: #ffffff; border-bottom-color: #e10600; }
+    .f1-note {
+        background: #3a1a18;
+        color: #f5f5f5;
+        border: 1px solid #7a2a25;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 12px 0;
+    }
+    .f1-nav {
+        margin: 0 0 22px;
+        padding: 12px 14px;
+        background: #000000 !important;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* Standings rows: dark tint of each team's color */
+    .driver-row {
+        display: block; background: #2f343b; color: #f5f5f5;
+        border: 1px solid #3d444d;
+        border-left: 7px solid #596273; border-radius: 9px;
+        padding: 18px 22px; margin: 15px 0; line-height: 1.9;
+        box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
+        font-size: 18px; overflow: auto;
+    }
+    .driver-row strong, .driver-row b { font-weight: 700; color: #ffffff; }
+    .team-mercedes { border-left-color: #00a19b; background: #10302e; }
+    .team-red-bull { border-left-color: #3671c6; background: #14233d; }
+    .team-ferrari { border-left-color: #e8002d; background: #3a1119; }
+    .team-mclaren { border-left-color: #ff8000; background: #3d2410; }
+    .team-racing-bulls { border-left-color: #6692ff; background: #172540; }
+    .team-alpine { border-left-color: #0093cc; background: #0f2c3a; }
+    .team-haas { border-left-color: #a7adb4; background: #2e3135; }
+    .team-audi { border-left-color: #f50537; background: #3d1019; }
+    .team-williams { border-left-color: #005aff; background: #0f2147; }
+    .team-aston-martin { border-left-color: #229971; background: #0f3026; }
+    .team-cadillac { border-left-color: #b59a62; background: #342d1e; }
+    .standing-rank { display: inline-block; min-width: 30px; color: #a9b1bd; font-weight: 700; }
+    .standing-points { float: right; font-weight: 700; color: #ffffff; white-space: nowrap; }
+    .team-label { display: inline-block; margin-left: 8px; color: #c3c9d2; font-size: 0.95em; }
+    .driver-highlight {
+        display: block; border-left: 8px solid #596273; border-radius: 9px;
+        background: #383e46; color: #ffffff; padding: 18px 22px;
+        margin: 14px 0; font-size: 1.18rem; line-height: 1.9; font-weight: 700;
+    }
+    .page-detail {
+        display: block; color: #f5f5f5; font-size: 1.08rem;
+        line-height: 2; margin: 12px 0; padding: 8px 0;
+    }
+    .season-race {
+        display: block; background: #2f343b; color: #f5f5f5;
+        border-radius: 8px; border-left: 6px solid #8b929c;
+        padding: 15px 19px; margin: 12px 0;
+        font-size: 1.08rem; line-height: 1.9;
+    }
+    .car-detail {
+        display: block; background: #2f343b; color: #f5f5f5;
+        border-radius: 8px; border-left: 6px solid #e10600;
+        padding: 17px 21px; margin: 14px 0;
+        font-size: 1.1rem; line-height: 1.95;
+    }
+    .team-mercedes { --team-color: #00a19b; }
+    .team-red-bull { --team-color: #3671c6; }
+    .team-ferrari { --team-color: #e8002d; }
+    .team-mclaren { --team-color: #ff8000; }
+    .team-racing-bulls { --team-color: #6692ff; }
+    .team-alpine { --team-color: #0093cc; }
+    .team-haas { --team-color: #a7adb4; }
+    .team-audi { --team-color: #f50537; }
+    .team-williams { --team-color: #005aff; }
+    .team-aston-martin { --team-color: #229971; }
+    .team-cadillac { --team-color: #b59a62; }
+    .driver-highlight[class*="team-"] { border-left-color: var(--team-color); }
+    .driver-color-guide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 8px 12px;
+        margin-top: 16px;
+    }
+    .driver-color-guide .driver-highlight {
+        padding: 10px 13px;
+        margin: 0;
+        font-size: 0.98rem;
+    }
+    .season-race[class*="team-"] { border-left-color: var(--team-color); }
+
+""")
+
+# ======================================================================
 # CONSTANTS - 2026 FORMULA 1 SEASON
 # Standings snapshot: after Round 20 (Sao Paulo), November 8, 2026.
 # The final three rounds are Las Vegas, Qatar, and Abu Dhabi.
-
-# 25 points are given to the driver that comes in first.
+# ======================================================================
 POINTS_FOR_WIN = 25
 
-# These are the names of each driver and what team they are currently on as of 2026 F1 season. 
 DRIVER_TEAMS = {
     "Kimi Antonelli": "Mercedes",
     "Max Verstappen": "Red Bull Racing",
@@ -50,10 +215,8 @@ DRIVER_TEAMS = {
     "Rafael Camara": "Haas F1 Team",
 }
 
-"""
- Official constructor standings are stored separately because driver points
- do not always add up directly to constructor points after driver changes.
- """
+# Official constructor standings are stored separately because driver points
+# do not always add up directly to constructor points after driver changes.
 CONSTRUCTOR_STANDINGS = {
     "Mercedes": 652,
     "Ferrari": 510,
@@ -68,21 +231,10 @@ CONSTRUCTOR_STANDINGS = {
     "Cadillac": 0,
 }
 
-"""
-These are the two different type of race formats that an race can be. They are always random so-
--that each seson, drivers and teams can adapt and innovate.
-"""
-
 RACE_FORMATS = {
     "Grand Prix": "A standard weekend: practice, qualifying, then one race.",
     "Sprint weekend": "Includes a sprint race in addition to the Grand Prix.",
 }
-
-
-"""
-These are all  of the famous and current cars that have won multiple races throughout one season
-of F1. 
-"""
 
 CAR_INFO = {
     "2026 F1 cars": "The 2026 season introduces a new generation of cars and power-unit regulations.",
@@ -92,11 +244,6 @@ CAR_INFO = {
     "Red Bull RB19 (2023)": "Won 21 of the 22 races that season.",
 }
 
-
-"""
-This is used to show and give a genral idea of what the building process is like behiend each F1 car.
-"""
-
 BUILD_STAGES = {
     "1. Design": "Engineers design the car on computers, balancing speed and the rules.",
     "2. Testing ideas": "Wind tunnels and simulations check how air flows over the car.",
@@ -105,15 +252,10 @@ BUILD_STAGES = {
     "5. Race weekend": "Mechanics adjust the car and perform pit stops during the race.",
 }
 
-
-"""
-This page is used to test the uses knowlage of F1 by providing various questions for them to answer.
-"""
-
 QUIZ_QUESTIONS = [
     "What does DRS stand for? (three words)",
     "What is the first starting spot on the grid called? (two words)",
-    "How many points does a Grand Prix winner get?",
+    "How many points does a race winner get?",
     "How many teams compete in the 2026 F1 season?",
     "What country is the Monza circuit located in?",
     "What does DNF mean?",
@@ -126,9 +268,8 @@ QUIZ_QUESTIONS = [
     "Which tire compound is generally the softest and fastest?",
     "What does DRS help reduce?",
     "How many points does third place receive in a Grand Prix?",
-    "What is the name of the championship awarded to the top-scoring team?"
+    "What is the name of the championship awarded to the top-scoring team?",
 ]
-
 QUIZ_ANSWERS = [
     "drag reduction system",
     "pole position",
@@ -149,10 +290,12 @@ QUIZ_ANSWERS = [
 ]
 
 
+# ======================================================================
 # DATACLASSES
-"""
-This dataclass is used to showcase the characteristics of each race in an F1 season. 
-"""
+# `@dataclass` is a decorator: it automatically creates methods such as
+# __init__ so each Race and State object can be created with its fields.
+# Type annotations describe the kind of value each field or parameter uses.
+# ======================================================================
 @dataclass
 class Race:
     track: str
@@ -162,23 +305,26 @@ class Race:
     winner: str
     date: str = ""
 
-"""
-This state dataclass is used to keep and transfer the data from one page to another. 
-"""
+
 @dataclass
 class State:
+    """The app's changing data. `list[Race]` means a list of Race objects.
+
+    `field(default_factory=dict)` creates a fresh empty dictionary for each
+    State when constructors are not supplied; it avoids sharing one mutable
+    dictionary between different State instances.
+    """
     season: list[Race]
     drivers: dict[str, int]   # driver name -> championship points
     selected_driver: str
     quiz_score: int
     question_number: int
     constructors: dict[str, int] = field(default_factory=dict)
-  
 
-"""
- STARTING DATA - 2026 SEASON SNAPSHOT AFTER ROUND 20
-"""
 
+# ======================================================================
+# STARTING DATA - 2026 SEASON SNAPSHOT AFTER ROUND 20
+# ======================================================================
 def make_starting_state() -> State:
     """Returns the current 2026 season data snapshot."""
     season = [
@@ -206,10 +352,6 @@ def make_starting_state() -> State:
         Race("Lusail", "Qatar", "Grand Prix", False, "", "Nov 27-29"),
         Race("Yas Marina", "United Arab Emirates", "Grand Prix", False, "", "Dec 4-6"),
     ]
-
-    """
-        current points of each driver on the grid right now
-    """
 
     drivers = {
         "Kimi Antonelli": 390,
@@ -244,7 +386,7 @@ def make_starting_state() -> State:
 
 
 def test_starting_state() -> None:
-    """Checks the initial data without creating a non-constant global variable."""
+    """Checks initial data without creating a non-constant global variable."""
     starting = make_starting_state()
     assert_equal(len(starting.season), 23)
     assert_equal(starting.season[0].track, "Albert Park")
@@ -253,6 +395,7 @@ def test_starting_state() -> None:
     assert_equal(starting.selected_driver, "")
     assert_equal(starting.quiz_score, 0)
     assert_equal(starting.question_number, 0)
+
 
 test_starting_state()
 
@@ -407,10 +550,18 @@ assert_equal(check_answer("drs", "pole position"), False)
 
 # ======================================================================
 # ROUTES (each one reads state, calls helpers, and returns a page)
+# Div is used to group related information into separate visual cards.
+# The CSS classes add color, borders, padding, and spacing without changing
+# the underlying race, standings, result-entry, or quiz logic.
 # ======================================================================
+def f1_card(*content):
+    """Puts related page content inside a consistently styled white card."""
+    return Div(*content, classes="f1-card")
+
+
 def nav_bar() -> list:
     """Navigation buttons shown at the top of every page."""
-    return [
+    return [Div(
         Button("Home", index),
         Button("Standings", standings),
         Button("Driver", driver_page),
@@ -418,7 +569,8 @@ def nav_bar() -> list:
         Button("Record result", record_form),
         Button("Cars", cars),
         Button("Quiz", quiz),
-    ]
+        classes="f1-nav"
+    )]
 
 
 @route
@@ -429,35 +581,107 @@ def index(state: State) -> Page:
     else:
         next_line = "Next race: " + next_race
     return Page(state, nav_bar() + [
-        Header("F1 Tracker"),
-        "2026 Formula 1 season tracker.\n",
-        next_line + "\n",
-        "Standings snapshot: after the Sao Paulo Grand Prix, November 8, 2026. This is not a live feed.\n",
+        Div(
+            Header("F1 Tracker"),
+            "Your home for the 2026 Formula 1 season.\n",
+            change_color(bold(next_line + "\n"), "#ffdf00"),
+            "Standings snapshot: after the Sao Paulo Grand Prix, November 8, 2026. This is not a live feed.",
+            classes="f1-hero"
+        ),
+        f1_card(
+            Header("Explore the tracker", 2),
+            "Use the navigation buttons above to explore driver and constructor standings, individual driver statistics, the season calendar, race results, F1 cars, and the quiz."
+        ),
     ])
+
+
+# Team names map to CSS classes for the standings display.
+# Colors are brand-inspired visual accents, not official paint codes.
+TEAM_CSS_CLASSES = {
+    "Mercedes": "team-mercedes",
+    "Red Bull Racing": "team-red-bull",
+    "Ferrari": "team-ferrari",
+    "McLaren": "team-mclaren",
+    "Racing Bulls": "team-racing-bulls",
+    "Alpine": "team-alpine",
+    "Haas F1 Team": "team-haas",
+    "Audi": "team-audi",
+    "Williams": "team-williams",
+    "Aston Martin": "team-aston-martin",
+    "Cadillac": "team-cadillac",
+}
+
+
+def driver_color_class(driver_name: str) -> str:
+    """Returns the CSS team-color class for a driver."""
+    team = DRIVER_TEAMS.get(driver_name, "")
+    return TEAM_CSS_CLASSES.get(team, "")
+
+
+def driver_label(driver_name: str):
+    """Displays a driver's name with their team's color accent."""
+    return Div(bold(driver_name),
+               classes="driver-highlight " + driver_color_class(driver_name))
+
+
+def driver_color_guide():
+    """Shows the grid with each driver's team-color accent."""
+    return Div(
+        *[driver_label(name) for name in DRIVER_TEAMS],
+        classes="driver-color-guide"
+    )
 
 
 @route
 def standings(state: State) -> Page:
-    content = nav_bar() + [Header("Driver standings")]
+    driver_rows = [
+        Header("Driver standings", 2),
+        "Each driver is highlighted using their team's racing color."
+    ]
     place = 1
     for name in rank_by_points(state.drivers):
-        content.append(str(place) + ". " + name + " (" + DRIVER_TEAMS[name] + "): "
-                       + str(state.drivers[name]) + " pts\n")
+        team = DRIVER_TEAMS[name]
+        team_class = TEAM_CSS_CLASSES[team]
+        driver_rows.append(
+            Div(
+                Span(str(place) + ". ", classes="standing-rank"),
+                bold(name),
+                Span(team, classes="team-label"),
+                Span(str(state.drivers[name]) + " pts", classes="standing-points"),
+                classes="driver-row " + team_class
+            )
+        )
         place = place + 1
 
-    content.append(Header("Constructor standings"))
+    constructor_rows = [Header("Constructor standings", 2)]
     totals = state.constructors
     place = 1
     for team in rank_by_points(totals):
-        content.append(str(place) + ". " + team + ": " + str(totals[team]) + " pts\n")
+        team_class = TEAM_CSS_CLASSES[team]
+        constructor_rows.append(
+            Div(
+                Span(str(place) + ". ", classes="standing-rank"),
+                bold(team),
+                Span(str(totals[team]) + " pts", classes="standing-points"),
+                classes="driver-row " + team_class
+            )
+        )
         place = place + 1
 
-    content.append(Header("View a driver"))
     names = rank_by_points(state.drivers)
-    content.append(SelectBox("driver_name", names, names[0]))
-    content.append(Button("View stats", view_driver))
-    return Page(state, content)
-
+    driver_picker = f1_card(
+        Header("View a driver", 2),
+        "Choose a driver to see their season statistics.",
+        SelectBox("driver_name", names, names[0]),
+        Header("Driver color guide", 3),
+        driver_color_guide(),
+        Button("View stats", view_driver)
+    )
+    return Page(state, nav_bar() + [
+        f1_card(*driver_rows),
+        f1_card(*constructor_rows),
+        driver_picker
+    ])
 
 @route
 def view_driver(state: State, driver_name: str) -> Page:
@@ -468,105 +692,131 @@ def view_driver(state: State, driver_name: str) -> Page:
 @route
 def driver_page(state: State) -> Page:
     if state.selected_driver == "":
-        return Page(state, nav_bar() + [
-            Header("Driver"),
-            "No driver selected yet. Pick one on the Standings page.\n",
-        ])
+        return Page(state, nav_bar() + [f1_card(
+            Header("Driver", 2),
+            "No driver selected yet. Pick one on the Standings page."
+        )])
     name = state.selected_driver
-    return Page(state, nav_bar() + [
-        Header(name),
-        "Team: " + DRIVER_TEAMS[name] + "\n",
-        "Points: " + str(state.drivers[name]) + "\n",
-        "Wins this season: " + str(count_wins(state.season, name)) + "\n",
-    ])
-
+    return Page(state, nav_bar() + [f1_card(
+        Header("Driver profile", 2),
+        driver_label(name),
+        Div("Team: " + DRIVER_TEAMS[name], classes="page-detail"),
+        Div("Championship points: " + str(state.drivers[name]), classes="page-detail"),
+        Div("Wins this season: " + str(count_wins(state.season, name)), classes="page-detail")
+    )])
 
 @route
 def season_page(state: State) -> Page:
-    content = nav_bar() + [Header("Season calendar")]
-    content.append("Finished races:\n")
+    finished = [Header("Finished races", 2)]
+    upcoming = [Header("Upcoming races", 2)]
     for race in state.season:
         if race.completed:
-            content.append(race.date + " - " + race.track + " (" + race.country + ") - winner: " + race.winner + "\n")
-    content.append("Upcoming races:\n")
-    for race in state.season:
-        if not race.completed:
-            content.append(race.date + " - " + race.track + " (" + race.country + ") - " + race.format + "\n")
+            finished.append(Div(
+                Div(race.date + " - " + race.track + " (" + race.country + ")"),
+                Div("Winner: ", driver_label(race.winner)),
+                classes="season-race"
+            ))
+        else:
+            upcoming.append(Div(
+                Div(race.date + " - " + race.track + " (" + race.country + ")"),
+                Div("Weekend: " + race.format),
+                classes="season-race"
+            ))
 
-    content.append(Header("Race formats"))
+    formats = [Header("Race formats", 2)]
     for format_name in RACE_FORMATS:
-        content.append(format_name + ": " + RACE_FORMATS[format_name] + "\n")
+        formats.append(Div(
+            bold(format_name),
+            Div(RACE_FORMATS[format_name]),
+            classes="car-detail"
+        ))
 
-    content.append(Header("Filter by country"))
     countries = all_countries(state.season)
-    content.append(SelectBox("country", countries, countries[0]))
-    content.append(Button("Show races", filter_country))
-    return Page(state, content)
-
+    country_filter = f1_card(
+        Header("Filter by country", 2),
+        "Choose a country to see its races.",
+        SelectBox("country", countries, countries[0]),
+        Button("Show races", filter_country)
+    )
+    return Page(state, nav_bar() + [
+        f1_card(*finished), f1_card(*upcoming), f1_card(*formats), country_filter
+    ])
 
 @route
 def filter_country(state: State, country: str) -> Page:
-    content = nav_bar() + [Header("Races in " + country)]
+    races = [Header("Races in " + country, 2)]
     for race in races_in_country(state.season, country):
-        content.append(race.track + " - " + race.format + "\n")
-    content.append(Button("Back to season", season_page))
-    return Page(state, content)
-
+        race_content = [Div(race.track + " - " + race.format, classes="page-detail")]
+        if race.completed:
+            race_content.append(Div("Winner: ", driver_label(race.winner)))
+        races.append(Div(*race_content, classes="season-race"))
+    races.append(Button("Back to season", season_page))
+    return Page(state, nav_bar() + [f1_card(*races)])
 
 @route
 def record_form(state: State) -> Page:
     tracks = unfinished_tracks(state.season)
     if len(tracks) == 0:
-        return Page(state, nav_bar() + [Header("Record a result"),
-                                        "Every race already has a result.\n"])
+        return Page(state, nav_bar() + [f1_card(
+            Header("Record a result", 2),
+            "Every race already has a result."
+        )])
     names = rank_by_points(state.drivers)
-    return Page(state, nav_bar() + [
-        Header("Record a result"),
+    return Page(state, nav_bar() + [f1_card(
+        Header("Record a result", 2),
+        "Select the race and its winner below.\n",
         "Race:\n",
         SelectBox("track", tracks, tracks[0]),
+        LineBreak(),
         "Winner:\n",
         SelectBox("winner", names, names[0]),
-        Button("Save result", save_result),
-    ])
+        LineBreak(),
+        Button("Save result", save_result)
+    )])
 
 
 @route
 def save_result(state: State, track: str, winner: str) -> Page:
     message = record_result(state, track, winner)
-    return Page(state, nav_bar() + [
-        Header("Result"),
-        message + "\n",
-        Button("Back to season", season_page),
-    ])
+    return Page(state, nav_bar() + [f1_card(
+        Header("Result", 2),
+        Div(driver_label(winner), classes="page-detail"),
+        Div(message, classes="page-detail"),
+        LineBreak(),
+        Button("Back to season", season_page)
+    )])
 
 
 @route
 def cars(state: State) -> Page:
-    content = nav_bar() + [Header("Famous and current cars")]
+    car_items = [Header("Famous and current cars", 2)]
     for car in CAR_INFO:
-        content.append(car + ": " + CAR_INFO[car] + "\n")
-    content.append(Header("How an F1 car is built"))
+        car_items.append(Div(bold(car), Div(CAR_INFO[car]), classes="car-detail"))
+    build_items = [Header("How an F1 car is built", 2)]
     for stage in BUILD_STAGES:
-        content.append(stage + ": " + BUILD_STAGES[stage] + "\n")
-    return Page(state, content)
-
+        build_items.append(Div(bold(stage), Div(BUILD_STAGES[stage]), classes="car-detail"))
+    return Page(state, nav_bar() + [f1_card(*car_items), f1_card(*build_items)])
 
 @route
 def quiz(state: State) -> Page:
     if state.question_number >= len(QUIZ_QUESTIONS):
-        return Page(state, nav_bar() + [
-            Header("Quiz finished"),
-            "Final score: " + str(state.quiz_score) + " out of " + str(len(QUIZ_QUESTIONS)) + "\n",
-            Button("Restart quiz", restart_quiz),
-        ])
-    return Page(state, nav_bar() + [
-        Header("F1 quiz"),
-        "Score: " + str(state.quiz_score) + "\n",
-        QUIZ_QUESTIONS[state.question_number] + "\n",
+        return Page(state, nav_bar() + [f1_card(
+            Header("Quiz finished", 2),
+            change_color(bold("Final score: " + str(state.quiz_score) + " out of " + str(len(QUIZ_QUESTIONS))), "#e10600"),
+            LineBreak(),
+            Button("Restart quiz", restart_quiz)
+        )])
+    return Page(state, nav_bar() + [f1_card(
+        Header("F1 quiz", 2),
+        "Score: " + str(state.quiz_score) + " / " + str(len(QUIZ_QUESTIONS)) + "\n",
+        change_color(bold("Question " + str(state.question_number + 1) + " of " + str(len(QUIZ_QUESTIONS))), "#e10600"),
+        LineBreak(),
+        QUIZ_QUESTIONS[state.question_number],
+        LineBreak(),
         TextBox("answer", ""),
         LineBreak(),
-        Button("Submit answer", submit_answer),
-    ])
+        Button("Submit answer", submit_answer)
+    )])
 
 
 @route
@@ -578,7 +828,11 @@ def submit_answer(state: State, answer: str) -> Page:
     else:
         feedback = "Not quite. The answer was: " + correct
     state.question_number = state.question_number + 1
-    return Page(state, nav_bar() + [feedback + "\n", Button("Next", quiz)])
+    return Page(state, nav_bar() + [f1_card(
+        change_color(bold(feedback), "#b80500"),
+        LineBreak(),
+        Button("Next question", quiz)
+    )])
 
 
 @route
