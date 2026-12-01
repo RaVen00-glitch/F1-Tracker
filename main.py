@@ -122,10 +122,10 @@ add_website_css("""
     .team-red-bull { border-left-color: #3671c6; background: #14233d; }
     .team-ferrari { border-left-color: #e8002d; background: #3a1119; }
     .team-mclaren { border-left-color: #ff8000; background: #3d2410; }
-    .team-racing-bulls { border-left-color: #6692ff; background: #172540; }
+    .team-racing-bulls { border-left-color: #6692ff; background: #191970; }
     .team-alpine { border-left-color: #0093cc; background: #0f2c3a; }
     .team-haas { border-left-color: #a7adb4; background: #2e3135; }
-    .team-audi { border-left-color: #f50537; background: #3d1019; }
+    .team-audi { border-left-color: #c4c9d0; background: #000000; }
     .team-williams { border-left-color: #005aff; background: #0f2147; }
     .team-aston-martin { border-left-color: #229971; background: #0f3026; }
     .team-cadillac { border-left-color: #b59a62; background: #342d1e; }
@@ -160,7 +160,7 @@ add_website_css("""
     .team-racing-bulls { --team-color: #6692ff; }
     .team-alpine { --team-color: #0093cc; }
     .team-haas { --team-color: #a7adb4; }
-    .team-audi { --team-color: #f50537; }
+    .team-audi { --team-color: #c4c9d0; }
     .team-williams { --team-color: #005aff; }
     .team-aston-martin { --team-color: #229971; }
     .team-cadillac { --team-color: #b59a62; }
@@ -213,6 +213,11 @@ DRIVER_TEAMS = {
     "Valtteri Bottas": "Cadillac",
     "Sergio Perez": "Cadillac",
     "Rafael Camara": "Haas F1 Team",
+}
+
+DRIVER_ROLES = {
+    "Ryo Hirakawa": "Reserve Driver",
+    "Rafael Camara": "Reserve Driver",
 }
 
 # Official constructor standings are stored separately because driver points
@@ -586,6 +591,7 @@ def index(state: State) -> Page:
             "Your home for the 2026 Formula 1 season.\n",
             change_color(bold(next_line + "\n"), "#ffdf00"),
             "Standings snapshot: after the Sao Paulo Grand Prix, November 8, 2026. This is not a live feed.",
+            Div("Tip: Scroll down to explore all the information on each page.", classes="f1-note"),
             classes="f1-hero"
         ),
         f1_card(
@@ -619,9 +625,13 @@ def driver_color_class(driver_name: str) -> str:
 
 
 def driver_label(driver_name: str):
-    """Displays a driver's name with their team's color accent."""
-    return Div(bold(driver_name),
-               classes="driver-highlight " + driver_color_class(driver_name))
+    """Displays a driver's name, team color, and reserve status if applicable."""
+    role = DRIVER_ROLES.get(driver_name, "")
+    return Div(
+        bold(driver_name),
+        Span(" (" + role + ")", classes="team-label") if role else "",
+        classes="driver-highlight " + driver_color_class(driver_name)
+    )
 
 
 def driver_color_guide():
@@ -636,7 +646,8 @@ def driver_color_guide():
 def standings(state: State) -> Page:
     driver_rows = [
         Header("Driver standings", 2),
-        "Each driver is highlighted using their team's racing color."
+        "Each driver is highlighted using their team's racing color.",
+        Div("Scroll down to see the full driver and constructor standings, color guide, and driver selector.", classes="f1-note")
     ]
     place = 1
     for name in rank_by_points(state.drivers):
@@ -746,7 +757,10 @@ def season_page(state: State) -> Page:
 def filter_country(state: State, country: str) -> Page:
     races = [Header("Races in " + country, 2)]
     for race in races_in_country(state.season, country):
-        race_content = [Div(race.track + " - " + race.format, classes="page-detail")]
+        race_content = [
+            Div("Date: " + race.date, classes="page-detail"),
+            Div(race.track + " - " + race.format, classes="page-detail")
+        ]
         if race.completed:
             race_content.append(Div("Winner: ", driver_label(race.winner)))
         races.append(Div(*race_content, classes="season-race"))
@@ -822,6 +836,18 @@ def quiz(state: State) -> Page:
 @route
 def submit_answer(state: State, answer: str) -> Page:
     correct = QUIZ_ANSWERS[state.question_number]
+
+    # Questions with numeric answers accept digits only. Invalid input keeps
+    # the user on the same question so they can correct their response.
+    if correct.isdigit() and not answer.strip().isdigit():
+        return Page(state, nav_bar() + [f1_card(
+            Header("Please enter a number", 2),
+            Div("This question requires a numeric answer. Please use digits only.", classes="f1-note"),
+            TextBox("answer", answer),
+            LineBreak(),
+            Button("Submit answer", submit_answer)
+        )])
+
     if check_answer(answer, correct):
         state.quiz_score = state.quiz_score + 1
         feedback = "Correct!"
