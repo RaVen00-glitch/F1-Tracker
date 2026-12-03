@@ -6,7 +6,7 @@ set_website_title("F1 Tracker")
 set_site_information(
     author = "Saumya Bhavsar",
     description = "Informational website to help people learn and get into F1",
-    sources = "Claude and ChatGPT were used to aid me during the production of my website (all converstions were recorded in the documentation below)",
+    sources = "Claude and ChatGPT were used to aid me during the production of my website: https://docs.google.com/document/d/1LoXwiGZ__BN--VqhZWcFh3H3Ng1PKcaCpWREM9X54us/edit?usp=sharing",
     planning = ["Combined all the documents into a one big document: https://docs.google.com/document/d/1_5GNEVvNfyI6qp15A4fnTVAZitKaE4PsM-B88TpBANU/edit?usp=sharing"],
     links = ["https://raven00-glitch.github.io/F1-Tracker/"]
 )
