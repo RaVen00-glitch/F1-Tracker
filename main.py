@@ -2,6 +2,17 @@ from dataclasses import dataclass, field
 from drafter import *
 from bakery import assert_equal
 
+set_website_title("F1 Tracker")
+set_site_information(
+    author = "Saumya Bhavsar",
+    description = "Informational website to help people learn and get into F1",
+    sources = "Claude and ChatGPT were used to aid me during the production of my website (all converstions were recorded in the documentation below)",
+    planning = ["Combined all the documents into a one big document: https://docs.google.com/document/d/1_5GNEVvNfyI6qp15A4fnTVAZitKaE4PsM-B88TpBANU/edit?usp=sharing"],
+    links = ["https://raven00-glitch.github.io/F1-Tracker/"]
+)
+hide_debug_information()
+set_website_framed(False)
+
 set_website_style("none")
 add_website_css("""
     @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
